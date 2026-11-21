@@ -1,5 +1,7 @@
 # Architecture overview
 
+> **Design status (2026-11-22).** This overview describes ZeroAI 0.1 as first planned. The current agent design is `docs/agent/` in the ZeroOS repository: an Ollama adapter, a loopback REST API and a `systemd --user` service are replaced there by `llama-server` in router mode, a core running as a system service under its own user, and polkit for R3 approvals. The core is restarted in Rust in phase P2 (AG-32); see the README's design-status note.
+
 This is the canonical architecture document for ZeroAI. It describes the **intended**
 boundaries of ZeroAI 0.1 and states what exists today. Anything marked *planned* is not
 implemented, and its package does not exist in the source tree yet. Package names for planned
