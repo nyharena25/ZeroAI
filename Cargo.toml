@@ -14,3 +14,8 @@ repository = "https://github.com/nyharena25/ZeroAI"
 # without a documentation comment).
 [workspace.lints.rust]
 missing_docs = "deny"
+
+# Merged from the avatar scaffold: Bevy and its dependencies are slow unoptimised;
+# our own code stays debuggable.
+[profile.dev.package."*"]
+opt-level = 2

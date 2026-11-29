@@ -1,0 +1,10 @@
+[package]
+name = "zeroai-avatar"
+version = "0.1.0"
+description = "Zero's 3D body: a VRM character on a Wayland layer-shell surface (docs/agent/06)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bevy_vrm1 = "0.11.1"
