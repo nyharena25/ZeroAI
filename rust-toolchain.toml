@@ -1,0 +1,5 @@
+# Pinned Rust toolchain (OS-95, AG-177); raised only by a commit that changes this file.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
