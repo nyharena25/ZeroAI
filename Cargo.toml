@@ -1,0 +1,16 @@
+# Rust workspace of Zero's runtime (AG-32, AG-119): one crate per component under crates/.
+# While crates/ is empty, the cargo steps of the justfile report SKIPPED (cargo refuses a
+# workspace without members).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/nyharena25/ZeroAI"
+
+# Every crate sets `[lints] workspace = true` (AGENTS.md section 11.2: no public item
+# without a documentation comment).
+[workspace.lints.rust]
+missing_docs = "deny"

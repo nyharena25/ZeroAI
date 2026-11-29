@@ -1,0 +1,22 @@
+# Build output
+/target/
+
+# Test-only stand-in models (CC0, never shipped; docs/agent/06)
+/crates/*/assets/dev/
+
+# Never committed (AGENTS.md; enforced by ci/check-files.sh)
+*.gguf
+*.blend
+*.blend1
+*.glb
+*.vrm
+*.zip
+*.key
+*.db
+.env
+.env.*
+.venv/
+
+# Python caches (workers/ only)
+__pycache__/
+*.pyc
