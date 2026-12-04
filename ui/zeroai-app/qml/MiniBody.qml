@@ -1,11 +1,16 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick3D
+import QtCore
 
 /**
- * Zero's mini body inside zeroai-app (AG-37, AG-71; version 2): the chibi frame standing over
- * the view, bottom right, with her state under it ("Zero · Standby"). Frames come from the
- * private layer (/usr/share/zeroai/avatar/mini/) or, before it is installed, from
- * ~/.local/share/zeroai/avatar/mini/; without them the Zero mark stands in (V-ZA03).
+ * Zero's mini body inside zeroai-app (AG-37, AG-71; version 2, OS-259): her body standing over
+ * the view, bottom right, with her state under it ("Zero · Standby"). First choice is her own
+ * VRM model, converted by zeroos-shell's install (zeroos-gen avatar, balsam) into
+ * ~/.local/share/zeroos/avatar/ZeroAvatar.qml and drawn here in a small Qt Quick 3D view with her
+ * arms down and a slow breath, as on the Home stage. Without it, the chibi frame from the private
+ * layer (/usr/share/zeroai/avatar/mini/) or ~/.local/share/zeroai/avatar/mini/; without that,
+ * the Zero mark (V-ZA03). The 3D view renders only while the surface is shown.
  * Drag to move (the place is kept), double-click to return to the corner. Expressions and
  * talking frames arrive with the body (P3).
  */
@@ -19,6 +24,13 @@ Item {
 
     /** Zero's state word under the body. */
     readonly property string stateWord: controller.emergency_stopped ? "Stopped" : controller.core_connected ? "Ready" : "Standby"
+
+    /** The converted VRM model, when zeroos-shell's install made it. */
+    readonly property url avatarUrl: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/zeroos/avatar/ZeroAvatar.qml"
+    /** True once the 3D body is loaded. */
+    readonly property bool has3d: avatar.status === Loader3D.Ready
+    /** Seconds since start, for the breath. */
+    property real clock: 0
 
     width: 132
     height: 176
@@ -54,9 +66,47 @@ Item {
         color: Qt.alpha("#000000", 0.25)
     }
 
+    /* Her VRM body, standing with her arms down; the camera frames her whole height. */
+    View3D {
+        id: view3d
+        visible: root.has3d
+        width: parent.width
+        height: parent.height - 30
+        environment: SceneEnvironment {
+            backgroundMode: SceneEnvironment.Transparent
+            antialiasingMode: SceneEnvironment.MSAA
+            antialiasingQuality: SceneEnvironment.Medium
+        }
+        PerspectiveCamera { position: Qt.vector3d(0, 0.86, 3.3); fieldOfView: 30; clipNear: 0.1 }
+        DirectionalLight { eulerRotation.x: -30; eulerRotation.y: -20; brightness: 1.4 }
+        DirectionalLight { eulerRotation.x: -10; eulerRotation.y: 160; brightness: 0.4; color: "#8b5cf6" }
+        Node {
+            eulerRotation.y: -12
+            Loader3D {
+                id: avatar
+                source: root.visible ? root.avatarUrl : ""
+                onStatusChanged: if (status === Loader3D.Ready) root.pose()
+            }
+        }
+    }
+    FrameAnimation {
+        running: root.visible && root.has3d
+        onTriggered: { root.clock += frameTime; root.pose(); }
+    }
+
+    /** Arms down from the model's T-pose, and a slow breath (same joint axes as the Home stage). */
+    function pose() {
+        const body = avatar.item;
+        if (!body || body.pose_L_UpperArm === undefined) return;
+        const breath = Math.sin(root.clock * 1.7);
+        body.pose_L_UpperArm = Qt.vector3d(-72 + breath * 1.5, 0, 0);
+        body.pose_R_UpperArm = Qt.vector3d(-72 + breath * 1.5, 0, 0);
+        body.pose_C_Chest = Qt.vector3d(breath * 1.2, 0, 0);
+    }
+
     Image {
         id: body
-        visible: controller.has_private_mini_art
+        visible: !root.has3d && controller.has_private_mini_art
         source: controller.mini_frame_path
         width: parent.width
         height: parent.height - 30
@@ -74,7 +124,7 @@ Item {
 
     /* Stand-in when no frame is installed. */
     Rectangle {
-        visible: !controller.has_private_mini_art
+        visible: !root.has3d && !controller.has_private_mini_art
         anchors.horizontalCenter: parent.horizontalCenter
         y: 40
         width: 84
