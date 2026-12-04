@@ -9,8 +9,8 @@ export PATH := env("HOME") / ".cargo/bin:" + env("PATH")
 export RUSTDOCFLAGS := "-D warnings"
 
 # Shell test: true when at least one crate exists (cargo refuses an empty workspace).
-has_crates := 'compgen -G "crates/*/Cargo.toml" > /dev/null'
-skip := 'echo "SKIPPED: no crate in crates/ yet"'
+has_crates := 'compgen -G "crates/*/Cargo.toml" > /dev/null || compgen -G "ui/*/Cargo.toml" > /dev/null'
+skip := 'echo "SKIPPED: no crate in crates/ or ui/ yet"'
 
 # Run every check, in order; stops at the first failure.
 check: fmt clippy test doc deny language diff-check files secrets

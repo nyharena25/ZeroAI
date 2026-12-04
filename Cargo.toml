@@ -1,9 +1,8 @@
-# Rust workspace of Zero's runtime (AG-32, AG-119): one crate per component under crates/.
-# While crates/ is empty, the cargo steps of the justfile report SKIPPED (cargo refuses a
-# workspace without members).
+# Rust workspace of Zero's runtime (AG-32, AG-119): one crate per component under crates/,
+# plus Qt/QML Rust-backed UI applications under ui/. Add "crates/*" once crates/ exists.
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["ui/*"]
 
 [workspace.package]
 edition = "2024"
