@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ZeroAI
+GenericName=ZeroAI Workspace
+Comment=Full-screen desktop workspace for Zero (Chat, Code, Studio, Browser, Talk)
+Exec=zeroai-app
+Icon=org.zeroos.zeroai
+Terminal=false
+Categories=Utility;Office;Development;
+StartupNotify=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management

@@ -1,0 +1,19 @@
+[Unit]
+Description=ZeroAI full-screen desktop application (user)
+Documentation=file:///usr/share/doc/zeroai/zeroai-app.md
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/zeroai-app
+Slice=zeroai-session.slice
+PrivateNetwork=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadOnlyPaths=/usr/share/zeroai /run/zeroos
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target
