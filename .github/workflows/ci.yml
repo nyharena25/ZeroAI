@@ -27,13 +27,26 @@ jobs:
   checks:
     name: ZeroAI checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Same base as the zeroos-dev box (Fedora 45, Qt 6.11): ui/zeroai-app builds against Qt
+    # through cxx-qt, and Ubuntu's Qt is too old for it (AG-291).
+    container: registry.fedoraproject.org/fedora:45
+    timeout-minutes: 45
     steps:
+      - name: Install Git, the C++ toolchain, Qt 6 and rustup
+        run: |
+          dnf -y install --setopt=install_weak_deps=False git curl tar gzip findutils \
+            gcc-c++ cmake qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtquick3d-devel rustup
+          rustup-init -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Trust the checkout (the container runs as root, the workspace is the runner's)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Base commit
         env:
